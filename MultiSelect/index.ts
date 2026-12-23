@@ -1,9 +1,12 @@
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
-import { HelloWorld, IHelloWorldProps } from "./HelloWorld";
+import {
+    IMultiSelectControlProps,
+    MultiSelectControl
+} from "./MultiSelectControl";
 import * as React from "react";
 import { PickerRecord } from "./PickerRecord";
 
-export class ContactPicker
+export class MultiSelectPCF
     implements ComponentFramework.ReactControl<IInputs, IOutputs> {
 
     private notifyOutputChanged: () => void;
@@ -18,10 +21,11 @@ export class ContactPicker
         state: ComponentFramework.Dictionary
     ): void {
         this.notifyOutputChanged = notifyOutputChanged;
+        context.mode.trackContainerResize(true);
 
-        // Read saved contact IDs from Account
+        // Read previously selected record IDs.
         this.selectedRecordIds =
-            context.parameters.selectedContactIds.raw ?? "";
+            context.parameters.selectedRecordIds.raw ?? "";
 
         const entityLogicalName =
             (context.parameters.entityLogicalName.raw ?? "contact").trim();
@@ -81,7 +85,8 @@ export class ContactPicker
         context: ComponentFramework.Context<IInputs>
     ): React.ReactElement {
 
-        const props: IHelloWorldProps = {
+        const props: IMultiSelectControlProps = {
+            allocatedWidth: context.mode.allocatedWidth,
             recordsPromise: this.recordsPromise,
             configurationError: this.configurationError,
 
@@ -95,12 +100,12 @@ export class ContactPicker
             }
         };
 
-        return React.createElement(HelloWorld, props);
+        return React.createElement(MultiSelectControl, props);
     }
 
     public getOutputs(): IOutputs {
         return {
-            selectedContactIds: this.selectedRecordIds
+            selectedRecordIds: this.selectedRecordIds
         };
     }
 

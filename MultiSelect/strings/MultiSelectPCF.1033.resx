@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MultiSelectPCF_DisplayName" xml:space="preserve">
+    <value>Multi-Select PCF</value>
+  </data>
+  <data name="MultiSelectPCF_Description" xml:space="preserve">
+    <value>Reusable control for searching and selecting multiple Dataverse records.</value>
+  </data>
+  <data name="SelectedRecordIds_DisplayName" xml:space="preserve">
+    <value>Selected record IDs</value>
+  </data>
+  <data name="SelectedRecordIds_Description" xml:space="preserve">
+    <value>JSON array of selected record IDs.</value>
+  </data>
+  <data name="EntityLogicalName_DisplayName" xml:space="preserve">
+    <value>Entity logical name</value>
+  </data>
+  <data name="EntityLogicalName_Description" xml:space="preserve">
+    <value>Dataverse table logical name, for example contact.</value>
+  </data>
+  <data name="IdColumnLogicalName_DisplayName" xml:space="preserve">
+    <value>ID column logical name</value>
+  </data>
+  <data name="IdColumnLogicalName_Description" xml:space="preserve">
+    <value>Primary key column logical name.</value>
+  </data>
+  <data name="DisplayColumnLogicalName_DisplayName" xml:space="preserve">
+    <value>Display column logical name</value>
+  </data>
+  <data name="DisplayColumnLogicalName_Description" xml:space="preserve">
+    <value>Column logical name whose values appear in the picker.</value>
+  </data>
+  <data name="ODataFilter_DisplayName" xml:space="preserve">
+    <value>OData filter</value>
+  </data>
+  <data name="ODataFilter_Description" xml:space="preserve">
+    <value>Optional OData filter expression without the $filter= prefix.</value>
+  </data>
+</root>

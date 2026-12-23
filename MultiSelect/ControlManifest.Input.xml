@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
   <control
-    namespace="MyControls"
-    constructor="ContactPicker"
-    version="0.0.1"
-    display-name-key="ContactPicker"
-    description-key="ContactPicker description"
+    namespace="MultiSelect"
+    constructor="MultiSelectPCF"
+    version="1.0.0"
+    display-name-key="MultiSelectPCF_DisplayName"
+    description-key="MultiSelectPCF_Description"
     control-type="virtual">
 
     <external-service-usage enabled="false" />
 
     <property
-      name="selectedContactIds"
-      display-name-key="Selected record IDs"
-      description-key="JSON array of selected record IDs"
+      name="selectedRecordIds"
+      display-name-key="SelectedRecordIds_DisplayName"
+      description-key="SelectedRecordIds_Description"
       of-type="Multiple"
       usage="bound"
       required="false"
@@ -21,8 +21,8 @@
 
     <property
       name="entityLogicalName"
-      display-name-key="Entity logical name"
-      description-key="Dataverse table logical name, for example contact"
+      display-name-key="EntityLogicalName_DisplayName"
+      description-key="EntityLogicalName_Description"
       of-type="SingleLine.Text"
       usage="input"
       required="true"
@@ -31,8 +31,8 @@
 
     <property
       name="idColumnLogicalName"
-      display-name-key="ID column logical name"
-      description-key="Primary key column logical name"
+      display-name-key="IdColumnLogicalName_DisplayName"
+      description-key="IdColumnLogicalName_Description"
       of-type="SingleLine.Text"
       usage="input"
       required="true"
@@ -41,8 +41,8 @@
 
     <property
       name="displayColumnLogicalName"
-      display-name-key="Display column logical name"
-      description-key="Column logical name to show in the picker"
+      display-name-key="DisplayColumnLogicalName_DisplayName"
+      description-key="DisplayColumnLogicalName_Description"
       of-type="SingleLine.Text"
       usage="input"
       required="true"
@@ -51,8 +51,8 @@
 
     <property
       name="odataFilter"
-      display-name-key="OData filter"
-      description-key="Optional OData filter expression without the $filter= prefix"
+      display-name-key="ODataFilter_DisplayName"
+      description-key="ODataFilter_Description"
       of-type="SingleLine.Text"
       usage="input"
       required="false"
@@ -60,6 +60,7 @@
     />
 
     <resources>
+      <resx path="strings/MultiSelectPCF.1033.resx" version="1.0.0" />
       <code path="index.ts" order="1" />
       <platform-library name="React" version="16.14.0" />
       <platform-library name="Fluent" version="9.46.2" />

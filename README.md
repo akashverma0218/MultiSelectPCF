@@ -1,13 +1,15 @@
-# Contact Multi-Select PCF
+# Multi-Select PCF
 
-A reusable React-based Power Apps Component Framework (PCF) control for searching Dataverse records and selecting multiple records.
+A reusable React-based Power Apps Component Framework (PCF) control for searching Dataverse records and selecting multiple records. It appears as **Multi-Select PCF** in the form designer.
 
 ## Features
 
 - Searches records by a configured display column.
 - Loads records from a configured Dataverse table.
+- Displays a Fluent UI checkbox and row separator for each record.
+- Includes a Select all action for records matching the current search.
 - Supports multiple selections and removing selected records.
-- Saves selected record IDs as a JSON array through the bound `selectedContactIds` property.
+- Saves selected record IDs as a JSON array through the bound `selectedRecordIds` property.
 - Uses React 16.14.0 and Fluent UI React 9.46.2 platform libraries.
 - Resizes to fit available form space and viewport height.
 
@@ -66,7 +68,7 @@ Replace `contoso` with the publisher prefix for your Dataverse environment.
 
 ## Control configuration
 
-The control is defined in `ContactPicker/ControlManifest.Input.xml` as a virtual React control. In the form designer, configure these input properties:
+The control is defined in `MultiSelect/ControlManifest.Input.xml` as a virtual React control. In the form designer, configure these input properties:
 
 | Property | Description | Default |
 | --- | --- | --- |
@@ -77,7 +79,7 @@ The control is defined in `ContactPicker/ControlManifest.Input.xml` as a virtual
 
 Use logical names, not display names. For example, to show accounts, set the entity to `account`, the ID column to `accountid`, and the display column to `name`. Change or clear the default filter as appropriate for that table.
 
-The control retrieves records through the Dataverse Web API and binds its output to `selectedContactIds` (the existing property name, retained for compatibility). The output is a JSON-serialized array of selected record IDs.
+The control retrieves records through the Dataverse Web API and binds its output to `selectedRecordIds`. The output is a JSON-serialized array of selected record IDs.
 
 ## Project scripts
 
