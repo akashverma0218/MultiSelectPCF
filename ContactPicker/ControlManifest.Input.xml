@@ -12,11 +12,51 @@
 
     <property
       name="selectedContactIds"
-      display-name-key="Selected contacts"
-      description-key="Selected contact IDs"
+      display-name-key="Selected record IDs"
+      description-key="JSON array of selected record IDs"
       of-type="Multiple"
       usage="bound"
       required="false"
+    />
+
+    <property
+      name="entityLogicalName"
+      display-name-key="Entity logical name"
+      description-key="Dataverse table logical name, for example contact"
+      of-type="SingleLine.Text"
+      usage="input"
+      required="true"
+      default-value="contact"
+    />
+
+    <property
+      name="idColumnLogicalName"
+      display-name-key="ID column logical name"
+      description-key="Primary key column logical name"
+      of-type="SingleLine.Text"
+      usage="input"
+      required="true"
+      default-value="contactid"
+    />
+
+    <property
+      name="displayColumnLogicalName"
+      display-name-key="Display column logical name"
+      description-key="Column logical name to show in the picker"
+      of-type="SingleLine.Text"
+      usage="input"
+      required="true"
+      default-value="fullname"
+    />
+
+    <property
+      name="odataFilter"
+      display-name-key="OData filter"
+      description-key="Optional OData filter expression without the $filter= prefix"
+      of-type="SingleLine.Text"
+      usage="input"
+      required="false"
+      default-value="statecode eq 0"
     />
 
     <resources>

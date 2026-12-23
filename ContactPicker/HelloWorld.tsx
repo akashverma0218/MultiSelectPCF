@@ -5,7 +5,7 @@ import {
     Option,
     tokens
 } from "@fluentui/react-components";
-import { Contact } from "./Contact";
+import { PickerRecord } from "./PickerRecord";
 
 const useStyles = makeStyles({
     root: {
@@ -68,23 +68,23 @@ const useStyles = makeStyles({
 });
 
 export interface IHelloWorldProps {
-    name?: string;
-    contactsPromise?: Promise<Contact[]>;
+    recordsPromise?: Promise<PickerRecord[]>;
+    configurationError?: string;
     onSelectionChange?: (ids: string[]) => void;
-    savedContactIds?: string;
+    savedRecordIds?: string;
 }
 
 export function HelloWorld(props: IHelloWorldProps) {
     const styles = useStyles();
-    const [contacts, setContacts] = React.useState<Contact[]>([]);
+    const [records, setRecords] = React.useState<PickerRecord[]>([]);
     const [search, setSearch] = React.useState("");
     const [selected, setSelected] = React.useState<string[]>([]);
     const [error, setError] = React.useState("");
-    const filteredContacts = contacts.filter((contact) =>
-        contact.fullname?.toLowerCase().includes(search.toLowerCase())
+    const filteredRecords = records.filter((record) =>
+        record.label.toLowerCase().includes(search.toLowerCase())
     );
-    const selectedContacts = contacts.filter((contact) =>
-        selected.includes(contact.contactid)
+    const selectedRecords = records.filter((record) =>
+        selected.includes(record.id)
     );
 
     const updateSelection = (ids: string[]) => {
@@ -92,21 +92,36 @@ export function HelloWorld(props: IHelloWorldProps) {
         props.onSelectionChange?.(ids);
     };
 
-    // Load contacts from Dataverse
+    // Load configured records from Dataverse
     React.useEffect(() => {
+        if (props.configurationError) {
+            setRecords([]);
+            setError(props.configurationError);
+            return;
+        }
+
+        if (!props.recordsPromise) {
+            setRecords([]);
+            setError("Record query is not configured.");
+            return;
+        }
+
         let active = true;
 
         const load = async () => {
             try {
-                const result = await props.contactsPromise;
+                const result = await props.recordsPromise;
 
                 if (active && result) {
-                    setContacts(result);
+                    setRecords(result);
                     setError("");
                 }
             } catch {
                 if (active) {
-                    setError("Could not load contacts.");
+                    setRecords([]);
+                    setError(
+                        "Could not load records. Check the entity, columns, and OData filter."
+                    );
                 }
             }
         };
@@ -116,13 +131,13 @@ export function HelloWorld(props: IHelloWorldProps) {
         return () => {
             active = false;
         };
-    }, [props.contactsPromise]);
+    }, [props.configurationError, props.recordsPromise]);
 
     // Restore saved contact IDs
     React.useEffect(() => {
         try {
             const ids: unknown = JSON.parse(
-               props.savedContactIds ?? "[]"
+               props.savedRecordIds ?? "[]"
             );
 
             if (Array.isArray(ids)) {
@@ -138,15 +153,15 @@ export function HelloWorld(props: IHelloWorldProps) {
         } catch {
             setSelected([]);
         }
-    }, [props.savedContactIds]);
+    }, [props.savedRecordIds]);
 
     return (
         <div className={styles.root}>
             <Combobox
                 multiselect
-                aria-label="Search and select contacts"
+                aria-label="Search and select records"
                 appearance="outline"
-                placeholder="Search contacts..."
+                placeholder="Search records..."
                 positioning={{
                     align: "start",
                     fallbackPositions: ["above-start"],
@@ -164,29 +179,29 @@ export function HelloWorld(props: IHelloWorldProps) {
                     setSearch("");
                 }}
             >
-                {filteredContacts.map((contact) => (
+                {filteredRecords.map((record) => (
                     <Option
-                        key={contact.contactid}
-                        value={contact.contactid}
+                        key={record.id}
+                        value={record.id}
                         className={styles.option}
                     >
-                        {contact.fullname}
+                        {record.label}
                     </Option>
                 ))}
             </Combobox>
 
-            {selectedContacts.length > 0 && (
-                <ul className={styles.selectedList} aria-label="Selected contacts">
-                    {selectedContacts.map((contact) => (
-                        <li className={styles.chip} key={contact.contactid}>
-                            <span>{contact.fullname}</span>
+            {selectedRecords.length > 0 && (
+                <ul className={styles.selectedList} aria-label="Selected records">
+                    {selectedRecords.map((record) => (
+                        <li className={styles.chip} key={record.id}>
+                            <span>{record.label}</span>
                             <button
-                                aria-label={`Remove ${contact.fullname}`}
+                                aria-label={`Remove ${record.label}`}
                                 className={styles.removeButton}
                                 onClick={() =>
                                     updateSelection(
                                         selected.filter(
-                                            (id) => id !== contact.contactid
+                                            (id) => id !== record.id
                                         )
                                     )
                                 }

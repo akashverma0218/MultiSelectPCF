@@ -1,15 +1,16 @@
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import { HelloWorld, IHelloWorldProps } from "./HelloWorld";
 import * as React from "react";
-import { Contact } from "./Contact";
+import { PickerRecord } from "./PickerRecord";
 
 export class ContactPicker
     implements ComponentFramework.ReactControl<IInputs, IOutputs> {
 
     private notifyOutputChanged: () => void;
-    private contacts: Contact[] = [];
-    private contactsPromise?: Promise<Contact[]>;
-    private selectedContactIds = "";
+    private records: PickerRecord[] = [];
+    private recordsPromise?: Promise<PickerRecord[]>;
+    private selectedRecordIds = "";
+    private configurationError?: string;
 
     public init(
         context: ComponentFramework.Context<IInputs>,
@@ -19,34 +20,58 @@ export class ContactPicker
         this.notifyOutputChanged = notifyOutputChanged;
 
         // Read saved contact IDs from Account
-        this.selectedContactIds =
+        this.selectedRecordIds =
             context.parameters.selectedContactIds.raw ?? "";
 
-        // Fetch active contacts
-        this.contactsPromise = context.webAPI.retrieveMultipleRecords(
-            "contact",
-            "?$select=fullname,contactid&$filter=statecode eq 0"
+        const entityLogicalName =
+            (context.parameters.entityLogicalName.raw ?? "contact").trim();
+        const idColumnLogicalName =
+            (context.parameters.idColumnLogicalName.raw ?? "contactid").trim();
+        const displayColumnLogicalName =
+            (context.parameters.displayColumnLogicalName.raw ?? "fullname").trim();
+        const odataFilter =
+            (context.parameters.odataFilter.raw ?? "").trim();
+        const logicalNamePattern = /^[A-Za-z][A-Za-z0-9_]*$/;
+
+        if (
+            !logicalNamePattern.test(entityLogicalName) ||
+            !logicalNamePattern.test(idColumnLogicalName) ||
+            !logicalNamePattern.test(displayColumnLogicalName)
+        ) {
+            this.configurationError =
+                "Entity and column values must be valid Dataverse logical names.";
+            return;
+        }
+
+        const query = `?$select=${idColumnLogicalName},${displayColumnLogicalName}` +
+            (odataFilter ? `&$filter=${encodeURIComponent(odataFilter)}` : "");
+
+        this.recordsPromise = context.webAPI.retrieveMultipleRecords(
+            entityLogicalName,
+            query
         ).then(
-            (records) => {
-                records.entities.forEach((record) => {
-                    const id: unknown = record.contactid;
-                    const name: unknown = record.fullname;
+            (result) => {
+                result.entities.forEach((record) => {
+                    const id: unknown = record[idColumnLogicalName];
+                    const value: unknown = record[displayColumnLogicalName];
 
                     if (
                         typeof id === "string" &&
-                        typeof name === "string"
+                        (typeof value === "string" ||
+                            typeof value === "number" ||
+                            typeof value === "boolean")
                     ) {
-                        this.contacts.push({
-                            contactid: id,
-                            fullname: name
+                        this.records.push({
+                            id,
+                            label: String(value)
                         });
                     }
                 });
 
-                return this.contacts;
+                return this.records;
             },
             (error) => {
-                console.log(error);
+                console.error("Could not retrieve picker records.", error);
                 throw error;
             }
         );
@@ -57,15 +82,15 @@ export class ContactPicker
     ): React.ReactElement {
 
         const props: IHelloWorldProps = {
-            name: "Contact picker",
-            contactsPromise: this.contactsPromise,
+            recordsPromise: this.recordsPromise,
+            configurationError: this.configurationError,
 
             // Restore saved selections
-            savedContactIds: this.selectedContactIds,
+            savedRecordIds: this.selectedRecordIds,
 
             // Save selection changes to the bound field
             onSelectionChange: (ids) => {
-                this.selectedContactIds = JSON.stringify(ids);
+                this.selectedRecordIds = JSON.stringify(ids);
                 this.notifyOutputChanged();
             }
         };
@@ -75,7 +100,7 @@ export class ContactPicker
 
     public getOutputs(): IOutputs {
         return {
-            selectedContactIds: this.selectedContactIds
+            selectedContactIds: this.selectedRecordIds
         };
     }
 
